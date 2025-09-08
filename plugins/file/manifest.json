@@ -1,0 +1,329 @@
+{
+  "name": "file",
+  "version": "1.0.0",
+  "description": "Plugin per operazioni sui file e directory: lettura, scrittura, copia, spostamento, eliminazione, listing e creazione directory. Essenziale per automazioni che manipolano il file system.",
+  "author": "IntellyHub Team",
+  "license": "MIT",
+  "entry_file": "file_state.py",
+  "state_type": "file",
+  "plugin_type": "state",
+  "dependencies": {},
+  "requirements": [],
+  "api_version": "1.0",
+  "tags": ["file", "filesystem", "directory", "io", "automation", "manipulation"],
+  "documentation": {
+    "parameters": {
+      "action": {
+        "type": "object",
+        "required": true,
+        "description": "Oggetto che definisce l'azione da eseguire sui file. Deve contenere una chiave che specifica il tipo di operazione"
+      },
+      "action.read": {
+        "type": "object",
+        "required": false,
+        "description": "Configurazione per leggere un file",
+        "properties": {
+          "path": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso del file da leggere"
+          },
+          "encoding": {
+            "type": "string",
+            "required": false,
+            "default": "utf-8",
+            "description": "Codifica del file"
+          },
+          "parse_json": {
+            "type": "boolean",
+            "required": false,
+            "default": false,
+            "description": "Se true, prova a parsare il contenuto come JSON"
+          }
+        }
+      },
+      "action.write": {
+        "type": "object",
+        "required": false,
+        "description": "Configurazione per scrivere un file",
+        "properties": {
+          "path": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso del file da scrivere"
+          },
+          "content": {
+            "type": "string",
+            "required": true,
+            "description": "Contenuto da scrivere nel file"
+          },
+          "encoding": {
+            "type": "string",
+            "required": false,
+            "default": "utf-8",
+            "description": "Codifica del file"
+          },
+          "mode": {
+            "type": "string",
+            "required": false,
+            "default": "w",
+            "description": "Modalità di scrittura: 'w' per sovrascrivere, 'a' per appendere"
+          }
+        }
+      },
+      "action.copy": {
+        "type": "object",
+        "required": false,
+        "description": "Configurazione per copiare un file",
+        "properties": {
+          "source": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso del file sorgente"
+          },
+          "destination": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso di destinazione"
+          }
+        }
+      },
+      "action.move": {
+        "type": "object",
+        "required": false,
+        "description": "Configurazione per spostare un file",
+        "properties": {
+          "source": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso del file sorgente"
+          },
+          "destination": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso di destinazione"
+          }
+        }
+      },
+      "action.delete": {
+        "type": "object",
+        "required": false,
+        "description": "Configurazione per eliminare un file o directory",
+        "properties": {
+          "path": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso del file o directory da eliminare"
+          }
+        }
+      },
+      "action.list": {
+        "type": "object",
+        "required": false,
+        "description": "Configurazione per listare il contenuto di una directory",
+        "properties": {
+          "path": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso della directory da listare"
+          },
+          "pattern": {
+            "type": "string",
+            "required": false,
+            "default": "*",
+            "description": "Pattern per filtrare i file (es. '*.txt')"
+          },
+          "recursive": {
+            "type": "boolean",
+            "required": false,
+            "default": false,
+            "description": "Se true, ricerca ricorsivamente nelle subdirectory"
+          }
+        }
+      },
+      "action.exists": {
+        "type": "object",
+        "required": false,
+        "description": "Configurazione per verificare se un file o directory esiste",
+        "properties": {
+          "path": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso da verificare"
+          }
+        }
+      },
+      "action.mkdir": {
+        "type": "object",
+        "required": false,
+        "description": "Configurazione per creare una directory",
+        "properties": {
+          "path": {
+            "type": "string",
+            "required": true,
+            "description": "Percorso della directory da creare"
+          },
+          "parents": {
+            "type": "boolean",
+            "required": false,
+            "default": true,
+            "description": "Se true, crea anche le directory padre mancanti"
+          }
+        }
+      },
+      "output": {
+        "type": "string",
+        "required": false,
+        "description": "Nome della variabile dove salvare il risultato dell'operazione"
+      },
+      "transition": {
+        "type": "string",
+        "required": false,
+        "description": "Stato successivo dopo l'esecuzione"
+      }
+    },
+    "examples": [
+      {
+        "name": "Lettura file semplice",
+        "description": "Legge il contenuto di un file di testo",
+        "config": {
+          "state_type": "file",
+          "action": {
+            "read": {
+              "path": "/path/to/file.txt"
+            }
+          },
+          "output": "file_content",
+          "transition": "next_step"
+        }
+      },
+      {
+        "name": "Scrittura file con timestamp",
+        "description": "Scrive contenuto in un file con timestamp automatico",
+        "config": {
+          "state_type": "file",
+          "action": {
+            "write": {
+              "path": "/path/to/output_{timestamp}.txt",
+              "content": "Questo è un file generato automaticamente"
+            }
+          },
+          "output": "write_result",
+          "transition": "next_step"
+        }
+      },
+      {
+        "name": "Lettura e parsing JSON",
+        "description": "Legge un file JSON e lo parsa automaticamente",
+        "config": {
+          "state_type": "file",
+          "action": {
+            "read": {
+              "path": "/path/to/data.json",
+              "parse_json": true
+            }
+          },
+          "output": "json_data",
+          "transition": "process_data"
+        }
+      },
+      {
+        "name": "Copia file con variabili",
+        "description": "Copia un file usando variabili per i percorsi",
+        "config": {
+          "state_type": "file",
+          "action": {
+            "copy": {
+              "source": "{source_dir}/original.txt",
+              "destination": "{backup_dir}/backup_{timestamp}.txt"
+            }
+          },
+          "output": "copy_result",
+          "transition": "verify_copy"
+        }
+      },
+      {
+        "name": "Lista directory ricorsiva",
+        "description": "Lista tutti i file .py in una directory e subdirectory",
+        "config": {
+          "state_type": "file",
+          "action": {
+            "list": {
+              "path": "/project/src",
+              "pattern": "*.py",
+              "recursive": true
+            }
+          },
+          "output": "python_files",
+          "transition": "process_files"
+        }
+      },
+      {
+        "name": "Verifica esistenza con condizione",
+        "description": "Verifica se un file esiste e decide il prossimo stato",
+        "config": {
+          "state_type": "file",
+          "action": {
+            "exists": {
+              "path": "{config_file}"
+            }
+          },
+          "output": "file_exists",
+          "transition": "check_result"
+        }
+      },
+      {
+        "name": "Creazione directory completa",
+        "description": "Crea una struttura di directory completa",
+        "config": {
+          "state_type": "file",
+          "action": {
+            "mkdir": {
+              "path": "/project/logs/archive/{date}",
+              "parents": true
+            }
+          },
+          "output": "mkdir_result",
+          "transition": "setup_complete"
+        }
+      },
+      {
+        "name": "Scrittura dati JSON",
+        "description": "Scrive un oggetto Python come file JSON",
+        "config": {
+          "state_type": "file",
+          "action": {
+            "write": {
+              "path": "/data/results.json",
+              "content": "{processed_data}"
+            }
+          },
+          "output": "json_write_result",
+          "transition": "finish"
+        }
+      }
+    ]
+  },
+  "installation": {
+    "instructions": [
+      "1. Il plugin verrà installato automaticamente in flow/states/",
+      "2. Non sono necessarie dipendenze esterne (usa librerie Python standard)",
+      "3. Il plugin supporta automaticamente:",
+      "   - Sostituzione di variabili nei percorsi con {variabile}",
+      "   - Aggiunta automatica di timestamp se non presente",
+      "   - Creazione automatica di directory padre",
+      "   - Gestione di encoding diversi",
+      "   - Parsing JSON automatico",
+      "4. Riavviare l'applicazione per caricare il plugin"
+    ],
+    "post_install": [
+      "Verificare che il plugin sia caricato nei log di avvio:",
+      "✅ Stato 'file' registrato dalla classe FileState"
+    ],
+    "environment_variables": []
+  },
+  "compatibility": {
+    "python_version": ">=3.7",
+    "platforms": ["linux", "macos", "windows"]
+  }
+}
